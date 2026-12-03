@@ -12,6 +12,9 @@ import {
   verifyOtpSchema,
   resendOtpSchema,
   googleAuthSchema,
+  forgotPasswordSchema,
+  verifyResetOtpSchema,
+  resetPasswordSchema,
 } from "./customer-auth.validation";
 
 import {
@@ -63,6 +66,33 @@ router.post(
   "/google",
   validateRequest(googleAuthSchema),
   CustomerAuthController.google
+);
+
+
+// FORGOT PASSWORD — SEND OTP
+
+router.post(
+  "/forgot-password",
+  validateRequest(forgotPasswordSchema),
+  CustomerAuthController.forgotPassword
+);
+
+
+// FORGOT PASSWORD — VERIFY OTP
+
+router.post(
+  "/verify-reset-otp",
+  validateRequest(verifyResetOtpSchema),
+  CustomerAuthController.verifyResetOtp
+);
+
+
+// FORGOT PASSWORD — RESET PASSWORD
+
+router.post(
+  "/reset-password",
+  validateRequest(resetPasswordSchema),
+  CustomerAuthController.resetPassword
 );
 
 

@@ -216,4 +216,100 @@ export class CustomerAuthController {
       });
     }
   }
+
+  // =========================
+  // FORGOT PASSWORD — SEND OTP
+  // =========================
+  static async forgotPassword(
+    req: Request,
+    res: Response
+  ) {
+    try {
+      const result = await CustomerAuthService.forgotPassword(req.body.email);
+
+      return res.status(200).json({
+        success: true,
+        message: result.message,
+        data: result,
+      });
+    } catch (error: any) {
+      let status = 400;
+      if (error.code === "ACCOUNT_NOT_FOUND") {
+        status = 404;
+      } else if (error.code === "ACCOUNT_BLOCKED") {
+        status = 403;
+      }
+
+      return res.status(status).json({
+        success: false,
+        message: error.message,
+        code: error.code,
+      });
+    }
+  }
+
+  // =========================
+  // FORGOT PASSWORD — VERIFY OTP
+  // =========================
+  static async verifyResetOtp(
+    req: Request,
+    res: Response
+  ) {
+    try {
+      const result = await CustomerAuthService.verifyResetOtp(
+        req.body.email,
+        req.body.otp
+      );
+
+      return res.status(200).json({
+        success: true,
+        message: "Email verified successfully",
+        data: result,
+      });
+    } catch (error: any) {
+      let status = 400;
+      if (error.code === "ACCOUNT_NOT_FOUND") {
+        status = 404;
+      } else if (error.code === "ACCOUNT_BLOCKED") {
+        status = 403;
+      }
+
+      return res.status(status).json({
+        success: false,
+        message: error.message,
+        code: error.code,
+      });
+    }
+  }
+
+  // =========================
+  // FORGOT PASSWORD — RESET PASSWORD
+  // =========================
+  static async resetPassword(
+    req: Request,
+    res: Response
+  ) {
+    try {
+      const result = await CustomerAuthService.resetPassword(
+        req.body.resetToken,
+        req.body.newPassword
+      );
+
+      return res.status(200).json({
+        success: true,
+        message: result.message,
+      });
+    } catch (error: any) {
+      let status = 400;
+      if (error.code === "ACCOUNT_BLOCKED") {
+        status = 403;
+      }
+
+      return res.status(status).json({
+        success: false,
+        message: error.message,
+        code: error.code,
+      });
+    }
+  }
 }

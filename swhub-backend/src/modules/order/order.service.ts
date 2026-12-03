@@ -116,9 +116,9 @@ export class OrderService {
         }
       }
 
-      // Calculate server-side shipping fee (Free delivery at or above ₹499, otherwise ₹40)
+      // Calculate server-side shipping fee (temporarily set to ₹0 for testing; previously ₹40 below ₹499)
       const subtotalNum = Number(totalAmount);
-      const shippingFee = subtotalNum >= 499 || subtotalNum === 0 ? 0 : 40;
+      const shippingFee = subtotalNum >= 499 || subtotalNum === 0 ? 0 : 0;
       totalAmount = totalAmount.plus(new Prisma.Decimal(shippingFee));
 
       // Generate order number

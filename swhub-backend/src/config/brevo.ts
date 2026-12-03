@@ -80,6 +80,53 @@ export async function sendOtpEmail(
   }
 }
 
+export async function sendPasswordResetOtpEmail(
+  email: string,
+  name: string,
+  otp: string
+) {
+  try {
+    const result =
+      await brevo.transactionalEmails.sendTransacEmail({
+        sender: {
+          name: "SW Hub",
+          email: process.env.BREVO_SENDER_EMAIL as string,
+        },
+        to: [
+          {
+            email,
+            name,
+          },
+        ],
+        subject: "SW Hub Password Reset OTP",
+        htmlContent: `
+          <html>
+            <body style="font-family: Arial, sans-serif; color: #0f172a;">
+              <h2>Reset Your SW Hub Password</h2>
+              <p>Hello ${name},</p>
+              <p>We received a request to reset the password for your SW Hub account. Use the verification code below:</p>
+              <h1 style="letter-spacing: 6px; color: #0f172a;">${otp}</h1>
+              <p>This OTP is valid for 10 minutes.</p>
+              <p>
+                If you did not request a password reset, please ignore this email.
+              </p>
+              <p>SW Hub Team</p>
+            </body>
+          </html>
+        `,
+      });
+
+    return result;
+  } catch (error: any) {
+    console.error("❌ BREVO PASSWORD RESET ERROR:", error?.message || error);
+
+    throw new Error(
+      error?.message ||
+        "Unable to send password reset email"
+    );
+  }
+}
+
 export async function sendFranchiseEnquiryEmail(
   enquiry: any
 ) {

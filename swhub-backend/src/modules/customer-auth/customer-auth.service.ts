@@ -3,7 +3,7 @@ import jwt from "jsonwebtoken";
 import crypto from "crypto";
 import { OAuth2Client } from "google-auth-library";
 import { prisma } from "../../config/database";
-import { sendOtpEmail } from "../../config/brevo";
+import { sendOtpEmail, sendPasswordResetOtpEmail } from "../../config/brevo";
 import { env } from "../../config/env";
 
 function generateOtp() {
@@ -509,5 +509,165 @@ export class CustomerAuthService {
     }
 
     return customer;
+  }
+
+  // =========================
+  // FORGOT PASSWORD — SEND OTP
+  // =========================
+
+  static async forgotPassword(email: string) {
+    const normalizedEmail = (email || "").toLowerCase().trim();
+
+    const customer = await prisma.customer.findUnique({
+      where: {
+        email: normalizedEmail,
+      },
+    });
+
+    if (!customer) {
+      const error: any = new Error("No account found for this email address.");
+      error.code = "ACCOUNT_NOT_FOUND";
+      throw error;
+    }
+
+    if (customer.isBlocked) {
+      const error: any = new Error("Your account has been blocked. Please contact support.");
+      error.code = "ACCOUNT_BLOCKED";
+      throw error;
+    }
+
+    const otp = generateOtp();
+    const otpExpiresAt = generateOtpExpiry();
+
+    await prisma.customer.update({
+      where: { id: customer.id },
+      data: {
+        otpCode: otp,
+        otpExpiresAt,
+      },
+    });
+
+    await sendPasswordResetOtpEmail(
+      customer.email,
+      customer.name,
+      otp
+    );
+
+    return {
+      email: customer.email,
+      message: "Password reset OTP sent to your email",
+    };
+  }
+
+  // =========================
+  // FORGOT PASSWORD — VERIFY OTP
+  // =========================
+
+  static async verifyResetOtp(email: string, otp: string) {
+    const normalizedEmail = (email || "").toLowerCase().trim();
+    const trimmedOtp = (otp || "").trim();
+
+    const customer = await prisma.customer.findUnique({
+      where: {
+        email: normalizedEmail,
+      },
+    });
+
+    if (!customer) {
+      const error: any = new Error("No account found for this email address.");
+      error.code = "ACCOUNT_NOT_FOUND";
+      throw error;
+    }
+
+    if (customer.isBlocked) {
+      const error: any = new Error("Your account has been blocked. Please contact support.");
+      error.code = "ACCOUNT_BLOCKED";
+      throw error;
+    }
+
+    if (!customer.otpCode) {
+      throw new Error("No OTP found. Please request a new OTP");
+    }
+
+    if (!customer.otpExpiresAt || customer.otpExpiresAt < new Date()) {
+      throw new Error("OTP has expired. Please request a new OTP");
+    }
+
+    if (customer.otpCode !== trimmedOtp) {
+      throw new Error("Invalid OTP");
+    }
+
+    // Consume OTP immediately and verify email if it wasn't verified yet
+    await prisma.customer.update({
+      where: { id: customer.id },
+      data: {
+        otpCode: null,
+        otpExpiresAt: null,
+        ...(customer.isVerified ? {} : { isVerified: true }),
+      },
+    });
+
+    const resetToken = jwt.sign(
+      {
+        id: customer.id,
+        email: customer.email,
+        purpose: "PASSWORD_RESET",
+      },
+      env.JWT_SECRET,
+      {
+        expiresIn: "15m",
+      }
+    );
+
+    return {
+      email: customer.email,
+      resetToken,
+    };
+  }
+
+  // =========================
+  // FORGOT PASSWORD — RESET PASSWORD
+  // =========================
+
+  static async resetPassword(resetToken: string, newPassword: string) {
+    let decoded: any;
+    try {
+      decoded = jwt.verify(resetToken, env.JWT_SECRET);
+    } catch {
+      throw new Error("Your verification session has expired. Please verify your email again.");
+    }
+
+    if (!decoded || decoded.purpose !== "PASSWORD_RESET" || !decoded.id) {
+      throw new Error("Invalid password reset session. Please verify your email again.");
+    }
+
+    const customer = await prisma.customer.findUnique({
+      where: { id: Number(decoded.id) },
+    });
+
+    if (!customer) {
+      throw new Error("Account not found");
+    }
+
+    if (customer.isBlocked) {
+      const error: any = new Error("Your account has been blocked. Please contact support.");
+      error.code = "ACCOUNT_BLOCKED";
+      throw error;
+    }
+
+    const hashedPassword = await bcrypt.hash(newPassword, 10);
+
+    await prisma.customer.update({
+      where: { id: customer.id },
+      data: {
+        password: hashedPassword,
+        otpCode: null,
+        otpExpiresAt: null,
+      },
+    });
+
+    return {
+      message: "Password reset successful. You can now sign in with your new password.",
+    };
   }
 }
