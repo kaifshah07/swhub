@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import Link from "next/link";
 import {
   X,
   Mail,
@@ -384,9 +385,22 @@ export default function AuthModal() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    Password
-                  </label>
+                  <div className="flex items-center justify-between mb-1">
+                    <label className="block text-xs font-semibold text-slate-700">
+                      Password
+                    </label>
+                    <Link
+                      href={
+                        loginForm.email.trim()
+                          ? `/forgot-password?email=${encodeURIComponent(loginForm.email.trim())}`
+                          : "/forgot-password"
+                      }
+                      onClick={closeModal}
+                      className="text-xs font-bold text-primary hover:underline"
+                    >
+                      Forgot Password?
+                    </Link>
+                  </div>
                   <div className="relative">
                     <Lock
                       size={16}
@@ -552,6 +566,20 @@ export default function AuthModal() {
                     </>
                   )}
                 </button>
+
+                <div className="pt-1 text-center">
+                  <Link
+                    href={
+                      registerForm.email.trim()
+                        ? `/forgot-password?email=${encodeURIComponent(registerForm.email.trim())}`
+                        : "/forgot-password"
+                    }
+                    onClick={closeModal}
+                    className="text-xs font-bold text-primary hover:underline"
+                  >
+                    Already registered? Forgot Password?
+                  </Link>
+                </div>
               </form>
             )}
 

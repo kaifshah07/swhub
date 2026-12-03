@@ -315,6 +315,17 @@ export default function RegisterPage() {
             >
               Sign In
             </Link>
+            {" • "}
+            <Link
+              href={
+                form.email.trim()
+                  ? `/forgot-password?email=${encodeURIComponent(form.email.trim())}`
+                  : "/forgot-password"
+              }
+              className="font-bold text-primary hover:underline"
+            >
+              Forgot Password?
+            </Link>
           </p>
         </div>
       </div>

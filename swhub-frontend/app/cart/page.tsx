@@ -74,7 +74,8 @@ export default function CartPage() {
   const subtotal = cart.reduce((acc, item) => acc + item.price * item.quantity, 0);
   const total = subtotal;
   const isFreeShipping = total >= 499;
-  const shipping = isFreeShipping ? 0 : 40;
+  // Temporarily set shipping to ₹0 for testing (previously ₹40 below ₹499)
+  const shipping: number = isFreeShipping ? 0 : 0;
   const grandTotal = total + shipping;
   const progressToFree = Math.min((total / 499) * 100, 100);
 

@@ -184,7 +184,8 @@ export default function CheckoutPage() {
 
   const discount = appliedCoupon ? appliedCoupon.discount : 0;
   const discountedSubtotal = Math.max(0, subtotal - discount);
-  const shipping = discountedSubtotal >= 499 || discountedSubtotal === 0 ? 0 : 40;
+  // Temporarily set shipping to ₹0 for testing (previously ₹40 below ₹499)
+  const shipping: number = discountedSubtotal >= 499 || discountedSubtotal === 0 ? 0 : 0;
   const total = discountedSubtotal + shipping;
 
   async function handleApplyCoupon() {

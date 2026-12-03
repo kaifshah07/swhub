@@ -177,3 +177,63 @@ export const logoutCustomer = () => {
   localStorage.removeItem("customer_token");
   localStorage.removeItem("customer");
 };
+
+
+// =========================
+// FORGOT PASSWORD — SEND OTP
+// =========================
+
+export const forgotPasswordCustomer = async (email) => {
+  try {
+    const { data } = await api.post(
+      "/auth/customer/forgot-password",
+      { email: String(email || "").toLowerCase().trim() }
+    );
+
+    return data;
+  } catch (error) {
+    throw error;
+  }
+};
+
+
+// =========================
+// FORGOT PASSWORD — VERIFY OTP
+// =========================
+
+export const verifyResetOtpCustomer = async (email, otp) => {
+  try {
+    const { data } = await api.post(
+      "/auth/customer/verify-reset-otp",
+      {
+        email: String(email || "").toLowerCase().trim(),
+        otp: String(otp || "").trim(),
+      }
+    );
+
+    return data;
+  } catch (error) {
+    throw error;
+  }
+};
+
+
+// =========================
+// FORGOT PASSWORD — RESET PASSWORD
+// =========================
+
+export const resetPasswordCustomer = async (resetToken, newPassword) => {
+  try {
+    const { data } = await api.post(
+      "/auth/customer/reset-password",
+      {
+        resetToken,
+        newPassword,
+      }
+    );
+
+    return data;
+  } catch (error) {
+    throw error;
+  }
+};
